@@ -14,7 +14,7 @@ function safeCompareEdge(a: string, b: string): boolean {
   return result === 0;
 }
 
-export async function middleware(request: NextRequest) {
+async function handleMiddleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 跳过不需要认证的路径
@@ -199,3 +199,15 @@ export const config = {
     '/((?!_next/static|_next/image|favicon.ico|login|warning|api/login|api/register|api/logout|api/cron|api/server-config|api/auth-info|api/bangumi|api/image-proxy).*)',
   ],
 };
+
+
+export async function middleware(request: NextRequest) {
+  const response = await handleMiddleware(request);
+  if (request.nextUrl.pathname.startsWith('/api/admin/')) {
+    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    response.headers.set('Pragma', 'no-cache');
+    response.headers.set('Expires', '0');
+    response.headers.set('CDN-Cache-Control', 'no-store');
+  }
+  return response;
+}
