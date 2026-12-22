@@ -879,7 +879,7 @@ function LivePageClient() {
       }
 
       // 如果不是 m3u8 类型，设置不支持的类型并返回
-      if (type !== 'm3u8') {
+      if (type !== 'm3u8' && type !== 'mp4') {
         setUnsupportedType(type);
         setIsVideoLoading(false);
         return;
