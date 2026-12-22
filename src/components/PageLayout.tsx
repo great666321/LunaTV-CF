@@ -2,6 +2,7 @@ import { BackButton } from './BackButton';
 import MobileBottomNav from './MobileBottomNav';
 import MobileHeader from './MobileHeader';
 import Sidebar from './Sidebar';
+import SourceImport from './SourceImport';
 import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
 
@@ -45,6 +46,15 @@ const PageLayout = ({ children, activePath = '/' }: PageLayoutProps) => {
               paddingBottom: 'calc(3.5rem + env(safe-area-inset-bottom))',
             }}
           >
+            {activePath === '/admin' && (
+              <div className='px-4 pt-4 md:px-10'>
+                <SourceImport
+                  onImported={() =>
+                    setTimeout(() => window.location.reload(), 1500)
+                  }
+                />
+              </div>
+            )}
             {children}
           </main>
         </div>
