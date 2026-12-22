@@ -875,7 +875,7 @@ function LivePageClient() {
       }
       const precheckResult = await precheckResponse.json();
       if (precheckResult.success) {
-        type = precheckResult.type;
+        type = /\.mp4(\?|#|$)/i.test(videoUrl) ? 'mp4' : precheckResult.type;
       }
 
       // 如果不是 m3u8 类型，设置不支持的类型并返回
@@ -889,7 +889,7 @@ function LivePageClient() {
       setUnsupportedType(null);
 
       const customType = { m3u8: m3u8Loader };
-      const targetUrl = `/api/proxy/m3u8?url=${encodeURIComponent(videoUrl)}&moontv-source=${currentSourceRef.current?.key || ''}`;
+      const targetUrl = type === 'mp4' ? videoUrl : `/api/proxy/m3u8?url=${encodeURIComponent(videoUrl)}&moontv-source=${currentSourceRef.current?.key || ''}`;
       try {
         // 创建新的播放器实例
         Artplayer.USE_RAF = false;
