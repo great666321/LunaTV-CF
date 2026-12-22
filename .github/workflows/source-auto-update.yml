@@ -1,0 +1,25 @@
+name: Source auto update
+
+on:
+  schedule:
+    # Every 6 hours (UTC): 00:17, 06:17, 12:17, 18:17
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger subscription refresh and source health check
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          args=(-fsS --max-time 280)
+          if [ -n "$CRON_SECRET" ]; then
+            args+=(-H "Authorization: Bearer $CRON_SECRET")
+          fi
+          curl "${args[@]}" https://tv666321.pages.dev/api/cron
