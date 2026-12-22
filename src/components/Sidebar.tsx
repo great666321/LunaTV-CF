@@ -34,7 +34,7 @@ const Logo = () => {
       href='/'
       className='flex items-center justify-center h-16 select-none hover:opacity-80 transition-opacity duration-200'
     >
-      <span className='text-2xl font-bold text-green-600 tracking-tight'>
+      <span className='text-2xl font-bold tracking-tight' style={{ backgroundImage: 'linear-gradient(135deg, rgba(255,140,140,0.9), rgba(220,38,38,0.55) 45%, rgba(153,27,27,0.8))', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', backdropFilter: 'blur(6px) saturate(1.4)', WebkitBackdropFilter: 'blur(6px) saturate(1.4)', filter: 'drop-shadow(0 1px 6px rgba(220,38,38,0.35))' }}>
         {siteName}
       </span>
     </Link>
