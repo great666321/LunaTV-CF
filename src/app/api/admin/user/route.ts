@@ -472,7 +472,7 @@ export async function POST(request: NextRequest) {
     console.error('用户管理操作失败:', error);
     return NextResponse.json(
       {
-        error: '用户管理操作失败',
+        error: `用户管理操作失败: ${(error as Error)?.message || error}`,
       },
       { status: 500 }
     );
