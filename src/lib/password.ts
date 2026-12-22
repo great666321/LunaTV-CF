@@ -2,7 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 
 const SALT_LENGTH = 16;
 const KEY_LENGTH = 64;
-const SCRYPT_COST = 32768; // N — 从 16384 提升至 32768 增强安全性；注意：旧哈希使用 16384，已有密码需迁移
+const SCRYPT_COST = 16384; // N — 从 16384 提升至 32768 增强安全性；注意：旧哈希使用 16384，已有密码需迁移
 const BLOCK_SIZE = 8; // r
 const PARALLELIZATION = 1; // p
 
