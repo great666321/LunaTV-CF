@@ -37,7 +37,8 @@ async function probe(source: Source): Promise<string | null> {
   }
 }
 
-/** Probe every source, mark invalid ones disabled, and revive auto-disabled ones that recover. */
+/** Probe every source and mark invalid ones. Marking only: a probe can fail transiently
+ *  or be blocked by the source, so it never disables a source by itself. */
 export async function checkSourceHealth(): Promise<SourceHealthSummary> {
   const config = await getConfig();
   const sources = config.SourceConfig || [];
@@ -48,17 +49,16 @@ export async function checkSourceHealth(): Promise<SourceHealthSummary> {
       sources.slice(i, i + 8).map(async (source) => {
         const error = await probe(source);
         source.healthCheckedAt = checkedAt;
+        // Restore anything an earlier auto-disable turned off.
+        if (source.autoDisabled) source.disabled = false;
+        source.autoDisabled = false;
         if (error) {
           source.healthStatus = 'invalid';
           source.healthError = error.slice(0, 200);
-          if (!source.disabled) source.autoDisabled = true;
-          source.disabled = true;
           invalidKeys.push(source.key);
         } else {
           source.healthStatus = 'ok';
           delete source.healthError;
-          if (source.autoDisabled) source.disabled = false;
-          source.autoDisabled = false;
         }
       })
     );
