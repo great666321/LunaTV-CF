@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
       DoubanImageProxy,
       DisableYellowFilter,
       FluidSearch,
-      EnableWebLive: false,
+      EnableWebLive: body.EnableWebLive === true,
     };
 
     // 写入数据库
