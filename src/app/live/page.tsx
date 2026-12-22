@@ -555,7 +555,7 @@ function LivePageClient() {
       try {
         // 先暂停播放
         if (artPlayerRef.current.video) {
-          artPlayerRef.current.video.pause();
+          try { (artPlayerRef.current.video as any).mpegtsPlayer?.destroy(); (artPlayerRef.current.video as any).whepPc?.close(); if ((artPlayerRef.current.video as any).whepSession) fetch((artPlayerRef.current.video as any).whepSession, { method: 'DELETE' }).catch(() => undefined); artPlayerRef.current.video.srcObject = null; } catch {} artPlayerRef.current.video.pause();
           artPlayerRef.current.video.src = '';
           artPlayerRef.current.video.load();
         }
@@ -866,20 +866,20 @@ function LivePageClient() {
       }
 
       // precheck type
-      let type = 'm3u8';
+      let type = detectLiveType(videoUrl) || 'm3u8';
       const precheckUrl = `/api/live/precheck?url=${encodeURIComponent(videoUrl)}&moontv-source=${currentSourceRef.current?.key || ''}`;
-      const precheckResponse = await fetch(precheckUrl);
-      if (!precheckResponse.ok) {
+      const precheckResponse = detectLiveType(videoUrl) ? null : await fetch(precheckUrl);
+      if (precheckResponse && !precheckResponse.ok) {
         console.error('预检查失败:', precheckResponse.statusText);
         return;
       }
-      const precheckResult = await precheckResponse.json();
+      const precheckResult = precheckResponse ? await precheckResponse.json() : { success: false, type: '' };
       if (precheckResult.success) {
         type = /\.mp4(\?|#|$)/i.test(videoUrl) ? 'mp4' : precheckResult.type;
       }
 
       // 如果不是 m3u8 类型，设置不支持的类型并返回
-      if (type !== 'm3u8' && type !== 'mp4') {
+      if (!['m3u8', 'mp4', 'flv', 'ts', 'whep'].includes(type)) {
         setUnsupportedType(type);
         setIsVideoLoading(false);
         return;
@@ -888,8 +888,8 @@ function LivePageClient() {
       // 重置不支持的类型
       setUnsupportedType(null);
 
-      const customType = { m3u8: m3u8Loader };
-      const targetUrl = type === 'mp4' ? videoUrl : `/api/proxy/m3u8?url=${encodeURIComponent(videoUrl)}&moontv-source=${currentSourceRef.current?.key || ''}`;
+      const customType = { m3u8: m3u8Loader, flv: mpegtsLoader('flv'), ts: mpegtsLoader('mpegts'), whep: whepLoader };
+      const targetUrl = type !== 'm3u8' ? videoUrl : `/api/proxy/m3u8?url=${encodeURIComponent(videoUrl)}&moontv-source=${currentSourceRef.current?.key || ''}`;
       try {
         // 创建新的播放器实例
         Artplayer.USE_RAF = false;
@@ -1267,7 +1267,7 @@ function LivePageClient() {
                             当前频道直播流类型：<span className='text-white font-bold'>{unsupportedType.toUpperCase()}</span>
                           </p>
                           <p className='text-sm text-orange-200 mt-2'>
-                            目前仅支持 M3U8 格式的直播流
+                            {unsupportedType === 'rtmp' ? '浏览器不支持 RTMP，请改用 HLS/FLV/WebRTC(WHEP) 地址' : '支持 M3U8/HLS、FLV、MP4、TS、WebRTC/WHEP'}
                           </p>
                         </div>
                         <p className='text-sm text-gray-300'>
@@ -1641,3 +1641,9 @@ function LivePageGuard() {
 
   return <LivePageClient />;
 }
+// 直播流识别：HLS/FLV/MP4/TS/WebRTC(WHEP)/RTMP
+  const detectLiveType = (url: string): string | null => { const lower = url.trim().toLowerCase(); if (/^rtmps?:\/\//.test(lower)) return 'rtmp'; if (/^(webrtc|whep):\/\//.test(lower) || lower.includes('/whep') || lower.includes('whep=')) return 'whep'; const path = lower.split(/[?#]/)[0]; if (path.endsWith('.m3u8')) return 'm3u8'; if (path.endsWith('.flv')) return 'flv'; if (/\.(ts|m2ts|mts)$/.test(path)) return 'ts'; if (/\.(mp4|m4v|webm|mov)$/.test(path)) return 'mp4'; return null; };
+  const loadMpegts = async (): Promise<any> => { const w = window as any; if (w.mpegts) return w.mpegts; await new Promise<void>((resolve, reject) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js'; s.onload = () => resolve(); s.onerror = () => reject(new Error('mpegts.js 加载失败')); document.head.appendChild(s); }); return w.mpegts; };
+  const mpegtsLoader = (kind: 'flv' | 'mpegts') => async (video: HTMLVideoElement, url: string, art: any) => { try { const mpegts = await loadMpegts(); if (!mpegts?.isSupported()) throw new Error('当前浏览器不支持 MSE，无法播放 FLV/TS'); const player = mpegts.createPlayer({ type: kind, isLive: true, url, cors: true }, { enableWorker: true, enableStashBuffer: false, liveBufferLatencyChasing: true, liveBufferLatencyMaxLatency: 3, liveBufferLatencyMinRemain: 0.5 }); (video as any).mpegtsPlayer = player; player.on(mpegts.Events.ERROR, (a: any, b: any, c: any) => { console.error('FLV/TS Error:', a, b, c); art?.notice?.show?.('FLV/TS 直播流播放失败'); }); player.attachMediaElement(video); player.load(); await player.play()?.catch?.(() => undefined); } catch (e) { console.error(e); art?.notice?.show?.(e instanceof Error ? e.message : 'FLV/TS 播放失败'); } };
+  const whepLoader = async (video: HTMLVideoElement, url: string, art: any) => { try { const endpoint = url.replace(/^(webrtc|whep):\/\//i, 'https://'); const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); (video as any).whepPc = pc; pc.addTransceiver('video', { direction: 'recvonly' }); pc.addTransceiver('audio', { direction: 'recvonly' }); pc.ontrack = (event) => { video.srcObject = event.streams[0]; video.play().catch(() => undefined); }; await pc.setLocalDescription(await pc.createOffer()); await new Promise<void>((resolve) => { if (pc.iceGatheringState === 'complete') resolve(); else { const t = setTimeout(resolve, 3000); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); resolve(); } }; } }); const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/sdp' }, body: pc.localDescription?.sdp }); if (!res.ok) throw new Error('WHEP 请求失败: ' + res.status); (video as any).whepSession = res.headers.get('Location'); await pc.setRemoteDescription({ type: 'answer', sdp: await res.text() }); } catch (e) { console.error(e); art?.notice?.show?.(e instanceof Error ? e.message : 'WebRTC/WHEP 播放失败'); } };
+  
