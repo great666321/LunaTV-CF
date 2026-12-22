@@ -78,7 +78,7 @@ export default async function RootLayout({
       query: category.query,
     }));
     fluidSearch = config.SiteConfig.FluidSearch;
-    enableWebLive = config.SiteConfig.EnableWebLive ?? false;
+    enableWebLive = enableWebLive || (config.SiteConfig.EnableWebLive ?? false);
   }
 
   // 将运行时配置注入到全局 window 对象，供客户端在运行时读取
