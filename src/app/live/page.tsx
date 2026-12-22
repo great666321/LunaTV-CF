@@ -965,7 +965,7 @@ function LivePageClient() {
           console.error('播放器错误:', err);
         });
 
-        if (artPlayerRef.current?.video) {
+        if (artPlayerRef.current?.video && (type === 'm3u8' || type === 'mp4')) {
           ensureVideoSource(
             artPlayerRef.current.video as HTMLVideoElement,
             targetUrl
