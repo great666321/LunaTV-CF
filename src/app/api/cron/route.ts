@@ -7,6 +7,7 @@ import { db } from '@/lib/db';
 import { fetchVideoDetail } from '@/lib/fetchVideoDetail';
 import { refreshLiveChannels } from '@/lib/live';
 import { SearchResult } from '@/lib/types';
+import { checkSourceHealth } from '@/lib/source-health';
 
 export const runtime = 'edge';
 
@@ -25,12 +26,13 @@ export async function GET(request: NextRequest) {
 
   try {
 
-    cronJob();
+    await cronJob();const sourceHealth=await checkSourceHealth();
 
     return NextResponse.json({
       success: true,
       message: 'Cron job executed successfully',
       timestamp: new Date().toISOString(),
+      sourceHealth,
     });
   } catch (error) {
     console.error('Cron job failed:', error);
