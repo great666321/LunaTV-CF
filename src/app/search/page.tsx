@@ -697,7 +697,7 @@ function SearchPageClient() {
           </form>
         </div>
 
-        {/* 搜索结果或搜索历史 */}
+        {/* 搜索结果或搜索历史 */}{showResults && (<div className='mb-4 flex items-center gap-2'><button type='button' aria-pressed={exactSearch} onClick={() => setExactSearch(true)} className={'px-3 py-1.5 rounded-full text-sm border ' + (exactSearch ? 'bg-green-600 text-white border-green-600' : 'bg-white/60 dark:bg-gray-800/60 border-gray-300 dark:border-gray-600')}>精确搜索</button><button type='button' aria-pressed={!exactSearch} onClick={() => setExactSearch(false)} className={'px-3 py-1.5 rounded-full text-sm border ' + (!exactSearch ? 'bg-green-600 text-white border-green-600' : 'bg-white/60 dark:bg-gray-800/60 border-gray-300 dark:border-gray-600')}>模糊搜索</button><span className='text-sm text-gray-500'>{visibleSearchResults.length} / {searchResults.length} 个结果</span></div>)}
         <div className='max-w-[95%] mx-auto mt-12 overflow-visible'>
           {showResults ? (
             <section className='mb-12'>
