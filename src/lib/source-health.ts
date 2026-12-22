@@ -16,13 +16,16 @@ async function probe(source: Source): Promise<string | null> {
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
     const url = new URL(source.api);
-    if (!url.searchParams.has('ac')) url.searchParams.set('ac', 'videolist');
+    url.searchParams.set('ac', 'videolist');
+    url.searchParams.set('wd', 'test');
     const response = await fetch(url.toString(), {
       signal: controller.signal,
-      headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' },
+      headers: { Accept: 'application/json, text/xml, */*', 'User-Agent': 'Mozilla/5.0' },
     });
     if (!response.ok) return `HTTP ${response.status}`;
-    const data = (await response.json()) as Record<string, unknown>;
+    const text = await response.text();
+    if (text.includes('<list') || text.includes('<rss') || text.includes('<video>')) return null;
+    const data = JSON.parse(text) as Record<string, unknown>;
     if (Array.isArray(data.list) || Array.isArray(data.class) || data.code === 1 || data.code === '1') {
       return null;
     }
