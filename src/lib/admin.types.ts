@@ -39,6 +39,10 @@ export interface AdminConfig {
     detail?: string;
     from: 'config' | 'custom';
     disabled?: boolean;
+    healthStatus?: 'ok' | 'invalid';
+    healthCheckedAt?: string;
+    healthError?: string;
+    autoDisabled?: boolean;
   }[];
   CustomCategories: {
     name?: string;
