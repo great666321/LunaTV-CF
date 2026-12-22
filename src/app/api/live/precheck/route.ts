@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   const ua = liveSource.ua || 'AptvPlayer/1.4.10';
 
   try {
-    const decodedUrl = decodeURIComponent(url);
+    const decodedUrl = decodeURIComponent(url); const lower = decodedUrl.toLowerCase(); const path = lower.split(/[?#]/)[0]; const byUrl = /^rtmps?:\/\//.test(lower) ? 'rtmp' : /^(webrtc|whep):\/\//.test(lower) || lower.includes('/whep') ? 'whep' : path.endsWith('.flv') ? 'flv' : /\.(ts|m2ts|mts)$/.test(path) ? 'ts' : /\.(mp4|m4v|webm|mov)$/.test(path) ? 'mp4' : path.endsWith('.m3u8') ? 'm3u8' : null; if (byUrl) return NextResponse.json({ success: true, type: byUrl }, { status: 200 });
 
     const response = await fetch(decodedUrl, {
       cache: 'no-cache',
@@ -44,10 +44,10 @@ export async function GET(request: NextRequest) {
     if (contentType?.includes('video/mp4')) {
       return NextResponse.json({ success: true, type: 'mp4' }, { status: 200 });
     }
-    if (contentType?.includes('video/x-flv')) {
+    if (contentType?.includes('flv')) {
       return NextResponse.json({ success: true, type: 'flv' }, { status: 200 });
     }
-    return NextResponse.json({ success: true, type: 'm3u8' }, { status: 200 });
+    if (contentType?.includes('mp2t') || contentType?.includes('video/ts')) return NextResponse.json({ success: true, type: 'ts' }, { status: 200 }); return NextResponse.json({ success: true, type: 'm3u8' }, { status: 200 });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch', message: error }, { status: 500 });
   }
