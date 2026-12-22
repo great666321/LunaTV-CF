@@ -51,7 +51,7 @@ const MobileHeader = ({ showBackButton = false }: MobileHeaderProps) => {
       <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
         <Link
           href='/'
-          className='text-2xl font-bold text-green-600 tracking-tight hover:opacity-80 transition-opacity'
+          className='text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity' style={{ backgroundImage: 'linear-gradient(135deg, rgba(255,140,140,0.9), rgba(220,38,38,0.55) 45%, rgba(153,27,27,0.8))', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', backdropFilter: 'blur(6px) saturate(1.4)', WebkitBackdropFilter: 'blur(6px) saturate(1.4)', filter: 'drop-shadow(0 1px 6px rgba(220,38,38,0.35))' }}
         >
           {siteName}
         </Link>
