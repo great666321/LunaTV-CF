@@ -49,7 +49,7 @@ export class D1Storage implements IStorage {
 
   private async getDatabase(): Promise<D1Database> {
     if (!this.db) {
-      this.db = getD1Database();
+      this.db = await getD1Database();
     }
     return this.db;
   }
