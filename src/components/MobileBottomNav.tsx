@@ -94,7 +94,7 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
             <li
               key={item.href}
               className='flex-shrink-0'
-              style={{ width: '20vw', minWidth: '20vw' }}
+              style={{ width: `${100 / navItems.length}vw`, minWidth: `${100 / navItems.length}vw` }}
             >
               <Link
                 href={item.href}
