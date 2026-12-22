@@ -889,7 +889,7 @@ function LivePageClient() {
       setUnsupportedType(null);
 
       const customType = { m3u8: m3u8Loader, flv: mpegtsLoader('flv'), ts: mpegtsLoader('mpegts'), whep: whepLoader };
-      const targetUrl = type === 'mp4' || type === 'whep' ? videoUrl : `/api/proxy/m3u8?url=${encodeURIComponent(videoUrl)}&moontv-source=${currentSourceRef.current?.key || ''}`;
+      const targetUrl = type === 'mp4' || type === 'whep' ? videoUrl : `/api/proxy/${type === 'm3u8' ? 'm3u8' : 'stream'}?url=${encodeURIComponent(videoUrl)}&moontv-source=${currentSourceRef.current?.key || ''}`;
       try {
         // 创建新的播放器实例
         Artplayer.USE_RAF = false;
