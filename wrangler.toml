@@ -2,6 +2,9 @@ name = "lunatv-cf"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
 
+[vars]
+NEXT_PUBLIC_SITE_NAME = "花花影视"
+
 [site]
 bucket = ".vercel/output/static"
 
