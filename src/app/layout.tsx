@@ -18,9 +18,9 @@ export const dynamic = 'force-static';
 export async function generateMetadata(): Promise<Metadata> {
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
   const config = await getConfig();
-  let siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'MoonTV';
+  let siteName = (process.env.NEXT_PUBLIC_SITE_NAME === 'tv666321' ? '花花影视' : process.env.NEXT_PUBLIC_SITE_NAME || '花花影视');
   if (storageType !== 'localstorage') {
-    siteName = config.SiteConfig.SiteName;
+    siteName = config.SiteConfig.SiteName === 'tv666321' ? '花花影视' : config.SiteConfig.SiteName;
   }
 
   return {
@@ -41,7 +41,7 @@ export default async function RootLayout({
 }) {
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
 
-  let siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'MoonTV';
+  let siteName = (process.env.NEXT_PUBLIC_SITE_NAME === 'tv666321' ? '花花影视' : process.env.NEXT_PUBLIC_SITE_NAME || '花花影视');
   let announcement =
     process.env.ANNOUNCEMENT ||
     '本网站仅提供影视信息搜索服务，所有内容均来自第三方网站。本站不存储任何视频资源，不对任何内容的准确性、合法性、完整性负责。';
@@ -62,7 +62,7 @@ export default async function RootLayout({
   }[];
   if (storageType !== 'localstorage') {
     const config = await getConfig();
-    siteName = config.SiteConfig.SiteName;
+    siteName = config.SiteConfig.SiteName === 'tv666321' ? '花花影视' : config.SiteConfig.SiteName;
     announcement = config.SiteConfig.Announcement;
 
     doubanProxyType = config.SiteConfig.DoubanProxyType;
